@@ -1,0 +1,55 @@
+name: Windows EXE
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Bagimliliklari kur
+        working-directory: app
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller==6.11.1
+
+      - name: EXE derle
+        working-directory: app
+        run: pyinstaller SiberGuvenlikOgren.spec --noconfirm --clean
+
+      - name: Exe'yi kontrol et
+        run: |
+          if (!(Test-Path "app/dist/SiberGuvenlikOgren.exe")) { throw "exe bulunamadi" }
+          Get-Item "app/dist/SiberGuvenlikOgren.exe" | Format-List Name,Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SiberGuvenlikOgren-exe
+          path: app/dist/SiberGuvenlikOgren.exe
+
+      - name: Surum yayinla
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: app/dist/SiberGuvenlikOgren.exe
+          name: Siber Güvenlik Öğren ${{ github.ref_name }}
+          body: |
+            Siber Güvenlik Öğren masaüstü sürümü (Windows 10/11, 64 bit).
+
+            - Kurulum gerekmez, tek dosya çalışır.
+            - Arayüz exe içine gömülüdür, internet bağlantısı zorunlu değildir.
+            - İlerlemen cihazında saklanır.
+          make_latest: true

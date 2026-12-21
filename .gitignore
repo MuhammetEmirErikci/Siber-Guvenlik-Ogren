@@ -1,0 +1,6 @@
+# PyInstaller
+app/build/
+app/dist/
+app/__pycache__/
+*.pyc
+app/build_web/
