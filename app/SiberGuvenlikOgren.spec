@@ -6,7 +6,7 @@ import shutil
 
 # Arayuz dosyasi ASCII adla paketlenir (farkli Windows dillerinde sorun cikmasin).
 os.makedirs('build_web', exist_ok=True)
-shutil.copyfile('../SiberGüvenlikÖğren.html', 'build_web/app.html')
+shutil.copyfile('../web/index.html', 'build_web/app.html')
 
 block_cipher = None
 

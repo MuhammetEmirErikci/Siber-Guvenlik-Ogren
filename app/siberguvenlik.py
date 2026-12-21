@@ -16,7 +16,7 @@ import webview
 APP_TITLE = "Siber Güvenlik Öğren"
 APP_FOLDER = "SiberGuvenlikOgren"
 HTML_SOURCE = "app.html"  # exe icindeki kopya
-HTML_ORIGINAL = "SiberGüvenlikÖğren.html"  # kaynak agacindaki dosya
+HTML_ORIGINAL = "index.html"  # kaynak agacindaki dosya (web/index.html)
 PAGE_NAME = "app.html"
 PREFERRED_PORT = 8756
 
@@ -60,11 +60,12 @@ def data_dir():
 def find_source():
     """HTML'i once gomulu klasorde, sonra kaynak agacinda arar."""
     base = bundle_dir()
+    parent = os.path.dirname(base)
     candidates = [
         os.path.join(base, "web", HTML_SOURCE),
-        os.path.join(base, HTML_SOURCE),
-        os.path.join(base, HTML_ORIGINAL),
-        os.path.join(os.path.dirname(base), HTML_ORIGINAL),
+        os.path.join(base, "web", HTML_ORIGINAL),
+        os.path.join(parent, "web", HTML_ORIGINAL),
+        os.path.join(parent, HTML_ORIGINAL),
     ]
     for path in candidates:
         if os.path.isfile(path):
