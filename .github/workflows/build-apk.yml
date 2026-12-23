@@ -1,0 +1,74 @@
+name: Android APK
+
+on:
+  push:
+    tags:
+      - 'android-v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK paketleri
+        run: |
+          set -e
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "SDK: $SDK"
+          ls "$SDK" || true
+          TOOLS="$(ls -d "$SDK"/cmdline-tools/*/bin 2>/dev/null | head -1)"
+          if [ -z "$TOOLS" ]; then echo "sdkmanager bulunamadi"; exit 1; fi
+          yes | "$TOOLS/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$TOOLS/sdkmanager" --install "platforms;android-34" "build-tools;34.0.0" "platform-tools" || \
+            "$TOOLS/sdkmanager" --install "platforms;android-34" "build-tools;34.0.0"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: APK derle
+        working-directory: android
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+
+      - name: APK'yi hazirla
+        run: |
+          set -e
+          APK="$(find android/app/build/outputs/apk/debug -name '*.apk' | head -1)"
+          echo "Bulunan APK: $APK"
+          mkdir -p dist
+          cp "$APK" dist/SiberGuvenlikOgren.apk
+          ls -l dist
+          unzip -l dist/SiberGuvenlikOgren.apk | grep -E "assets/index.html|AndroidManifest" | head -5
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SiberGuvenlikOgren-apk
+          path: dist/SiberGuvenlikOgren.apk
+
+      - name: Surum yayinla
+        if: startsWith(github.ref, 'refs/tags/android-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/SiberGuvenlikOgren.apk
+          name: Siber Güvenlik Öğren Android ${{ github.ref_name }}
+          body: |
+            Siber Güvenlik Öğren Android sürümü (Android 7.0 ve üzeri).
+
+            - İçerik Windows sürümüyle aynıdır.
+            - İnternet bağlantısı gerekmez.
+            - İlerlemen cihazında saklanır.
+
+            Kurulum: APK dosyasını indir ve telefonda aç. "Bilinmeyen kaynaklara izin ver" sorusuna izin ver.
+          make_latest: false
