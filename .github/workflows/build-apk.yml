@@ -15,6 +15,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: İndirme butonunu kaldır
+        run: |
+          python3 - <<'PY'
+          p='web/index.html'
+          s=open(p,encoding='utf-8').read()
+          old='<a class="btn o" style="font-size:1.2rem;padding:16px 40px" href="https://github.com/MuhammetEmirErikci/Siber-Guvenlik-Ogren/releases/latest/download/SiberGuvenlikOgren.exe" target="_blank" rel="noopener">⬇ Windows Uygulaması (.exe)</a>'
+          s=s.replace(old,'')
+          open(p,'w',encoding='utf-8').write(s)
+          PY
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -52,6 +62,16 @@ jobs:
           ls -l dist
           unzip -l dist/SiberGuvenlikOgren.apk | grep -E "assets/index.html|AndroidManifest" | head -5
 
+      - name: Kaynağı temizle (main'e commit)
+        run: |
+          set -e
+          git config user.email "bot@freebuff.com"
+          git config user.name "Freebuff"
+          if git diff --quiet; then echo "no changes"; exit 0; fi
+          git add web/index.html
+          git commit -m "Remove download button from app"
+          git push origin HEAD:main
+
       - uses: actions/upload-artifact@v4
         with:
           name: SiberGuvenlikOgren-apk
@@ -62,7 +82,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/SiberGuvenlikOgren.apk
-          name: Siber Güvenlik Öğren Android 1.0.0
+          name: Siber Güvenlik Öğren Android 1.0.1
           body: |
             Siber Güvenlik Öğren Android sürümü (Android 7.0 ve üzeri).
 

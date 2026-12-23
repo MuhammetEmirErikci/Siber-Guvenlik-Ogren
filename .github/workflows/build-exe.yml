@@ -15,6 +15,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: İndirme butonunu kaldır
+        shell: bash
+        run: |
+          python - <<'PY'
+          p='web/index.html'
+          s=open(p,encoding='utf-8').read()
+          old='<a class="btn o" style="font-size:1.2rem;padding:16px 40px" href="https://github.com/MuhammetEmirErikci/Siber-Guvenlik-Ogren/releases/latest/download/SiberGuvenlikOgren.exe" target="_blank" rel="noopener">⬇ Windows Uygulaması (.exe)</a>'
+          s=s.replace(old,'')
+          open(p,'w',encoding='utf-8').write(s)
+          PY
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
