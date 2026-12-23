@@ -66,6 +66,7 @@ jobs:
           unzip -l dist/SiberGuvenlikOgren.apk | grep -E "assets/index.html|AndroidManifest" | head -5
 
       - name: Kaynağı temizle (main'e commit)
+        continue-on-error: true
         run: |
           set -e
           git config user.email "bot@freebuff.com"
@@ -85,7 +86,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/SiberGuvenlikOgren.apk
-          name: Siber Güvenlik Öğren Android 1.0.2
+          name: Siber Güvenlik Öğren Android 1.0.3
           body: |
             Siber Güvenlik Öğren Android sürümü (Android 7.0 ve üzeri).
 
