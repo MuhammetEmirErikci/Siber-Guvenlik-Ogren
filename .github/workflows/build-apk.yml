@@ -62,7 +62,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/SiberGuvenlikOgren.apk
-          name: Siber Güvenlik Öğren Android ${{ github.ref_name }}
+          name: Siber Güvenlik Öğren Android 1.0.0
           body: |
             Siber Güvenlik Öğren Android sürümü (Android 7.0 ve üzeri).
 
